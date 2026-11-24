@@ -12,19 +12,26 @@ public class RegisterRequest {
 	@Email
 	@NotBlank
 	private String email;
+	@NotBlank
+	private String phone;
 	
 	@Size(min=5)
 	private String password;
-
-	public RegisterRequest(@NotBlank String username, @Email @NotBlank String email, @Size(min = 5) String password) {
-		super();
-		this.username = username;
-		this.email = email;
-		this.password = password;
-	}
+	
+	
+	
 
 	public RegisterRequest() {
 		super();
+	}
+
+	public RegisterRequest(@NotBlank String username, @Email @NotBlank String email, @NotBlank String phone,
+			@Size(min = 5) String password) {
+		super();
+		this.username = username;
+		this.email = email;
+		this.phone = phone;
+		this.password = password;
 	}
 
 	public String getUsername() {
@@ -43,6 +50,14 @@ public class RegisterRequest {
 		this.email = email;
 	}
 
+	public String getPhone() {
+		return phone;
+	}
+
+	public void setPhone(String phone) {
+		this.phone = phone;
+	}
+
 	public String getPassword() {
 		return password;
 	}
@@ -50,7 +65,7 @@ public class RegisterRequest {
 	public void setPassword(String password) {
 		this.password = password;
 	}
-	
+
 	
 	
 }

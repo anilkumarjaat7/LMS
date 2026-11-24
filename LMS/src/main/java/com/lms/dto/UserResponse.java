@@ -1,12 +1,51 @@
 package com.lms.dto;
 
-import com.lms.entity.Role;
-
 public class UserResponse {
 
 	private final String username;
 	private final String email;
-	private final Role role;
+	private final String phone;
+	private final Boolean verfied;
+	
+	
+	
+
+
+
+
+	public UserResponse(String username, String email, String phone, Boolean verfied) {
+		super();
+		this.username = username;
+		this.email = email;
+		this.phone = phone;
+		this.verfied = verfied;
+	}
+
+
+
+	public String getUsername() {
+		return username;
+	}
+
+
+
+	public String getEmail() {
+		return email;
+	}
+
+
+
+	public String getPhone() {
+		return phone;
+	}
+
+
+
+	public Boolean getVerfied() {
+		return verfied;
+	}
+	
+	
 	
 	
 	
@@ -14,23 +53,6 @@ public class UserResponse {
 	
 	
 
-	
-	public UserResponse(String username, String email, Role role) {
-		super();
-		this.username = username;
-		this.email = email;
-		this.role = role;
-		
-	}
-	public String getUsername() {
-		return username;
-	}
-	public String getEmail() {
-		return email;
-	}
-	public Role getRole() {
-		return role;
-	}
 	
 	
 	

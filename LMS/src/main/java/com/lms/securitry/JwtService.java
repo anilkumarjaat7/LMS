@@ -48,15 +48,20 @@ public class JwtService {
 
 	  private String create(User user, long expiration) {
 	        Date now = new Date();
-	        return Jwts.builder().setSubject(user.getId().toString())
+	        return Jwts.builder().setSubject(user.getEmail().toString())
 	                .setIssuedAt(now).setExpiration(new Date(now.getTime() + expiration))
 	                .signWith(key, SignatureAlgorithm.HS256).compact();
 	    }
 	  
 	  
-	  public Long userId(String token) {
-	        return Long.valueOf(Jwts.parserBuilder().setSigningKey(key).build()
-	                .parseClaimsJws(token).getBody().getSubject());
-	    }
+	  public String getEmail(String token) {
+//	        return Long.valueOf(Jwts.parserBuilder().setSigningKey(key).build()
+//	                .parseClaimsJws(token).getBody().getSubject());
+//	   
+		 return Jwts.parserBuilder().setSigningKey(key).build()
+				 .parseClaimsJws(token).getBody().getSubject(); 
+	  
+	  
+	  }
 
 }
