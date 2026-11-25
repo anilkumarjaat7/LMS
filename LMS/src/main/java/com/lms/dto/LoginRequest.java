@@ -28,8 +28,11 @@ public class LoginRequest {
 		this.email = email;
 		this.password = password;
 	}
+	
+	
 
 
+	
 	public String getEmail() {
 		return email;
 	}
