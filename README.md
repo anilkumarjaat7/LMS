@@ -14,12 +14,11 @@ backend port or configure a separate frontend API URL.
 
 ## Important: rotate the committed credentials
 
-The current backend `application.properties` contains hard-coded credentials
-and a JWT signing key. Treat them as exposed: rotate the database and SMTP
-credentials and replace the JWT key before deploying. Do not copy those old
-values into the server or a new commit. The environment file in this guide
-overrides the Spring properties at runtime; remove hard-coded secrets from the
-repository before publishing it.
+Earlier repository revisions included hard-coded credentials and a JWT
+signing key. Treat those values as exposed: rotate the database and SMTP
+credentials and replace the JWT key before deploying. Do not reuse those old
+values. The application now reads secrets from environment variables; keep
+them out of the repository.
 
 ## 1. Requirements
 
@@ -80,15 +79,16 @@ the app to connect as MySQL `root`.
 
 ## 4. Get the code and build the application
 
-Replace `YOUR_REPOSITORY_URL` with your Git remote URL. Build from the normal
-SSH account:
+Clone the repository into `~/LMS`. Since the repository itself has `LMS/` and
+`lms-react/` subdirectories, build from those exact paths:
 
 ```bash
-git clone YOUR_REPOSITORY_URL lms-project
-cd lms-project/LMS
+cd ~
+git clone https://github.com/anilkumarjaat7/LMS.git
+cd ~/LMS/LMS
 mvn clean package
 
-cd ../lms-react
+cd ~/LMS/lms-react
 npm ci
 npm run build
 ```
@@ -104,6 +104,7 @@ Create a dedicated, non-login Linux account and install the JAR:
 ```bash
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin lms
 sudo install -d -o root -g lms -m 0750 /opt/lms
+cd ~/LMS
 sudo install -o root -g lms -m 0640 \
   LMS/target/LMS-0.0.1-SNAPSHOT.jar /opt/lms/app.jar
 sudo install -d -o root -g root -m 0755 /etc/lms
@@ -153,9 +154,10 @@ sudo chmod 600 /etc/lms/lms.env
 
 ## 6. Run Spring Boot permanently with systemd
 
-Create `/etc/systemd/system/lms.service`:
+Write the unit file (do not paste the `[Unit]` contents as shell commands):
 
-```ini
+```bash
+sudo tee /etc/systemd/system/lms.service >/dev/null <<'EOF'
 [Unit]
 Description=LMS Spring Boot API
 After=network.target mysql.service
@@ -173,6 +175,7 @@ SuccessExitStatus=143
 
 [Install]
 WantedBy=multi-user.target
+EOF
 ```
 
 Enable and start the service:
@@ -194,6 +197,7 @@ Build the frontend with `VITE_API_BASE_URL` unset (or empty). The app then calls
 
 ```bash
 sudo install -d -o www-data -g www-data -m 0755 /var/www/lms
+cd ~/LMS
 sudo cp -a lms-react/dist/. /var/www/lms/
 sudo nano /etc/nginx/sites-available/lms
 ```
@@ -285,11 +289,11 @@ For an update, pull the intended Git changes, rebuild both parts, install the
 new JAR, copy the new frontend build, then restart services:
 
 ```bash
-cd lms-project
+cd ~/LMS
 git pull
-cd LMS && mvn clean package
-cd ../lms-react && npm ci && npm run build
-cd ..
+cd ~/LMS/LMS && mvn clean package
+cd ~/LMS/lms-react && npm ci && npm run build
+cd ~/LMS
 sudo install -o root -g lms -m 0640 \
   LMS/target/LMS-0.0.1-SNAPSHOT.jar /opt/lms/app.jar
 sudo cp -a lms-react/dist/. /var/www/lms/
