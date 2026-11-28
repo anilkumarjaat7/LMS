@@ -11,7 +11,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
 @Configuration
-@ConditionalOnProperty(prefix = "app.aws.s3", name = "bucket")
+@ConditionalOnProperty(prefix = "app.aws.s3", name = "enabled", havingValue = "true")
 public class S3Config {
 
 	@Bean
