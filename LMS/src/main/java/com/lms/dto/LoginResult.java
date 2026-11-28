@@ -1,5 +1,7 @@
 package com.lms.dto;
 
+import com.lms.dto.response.AuthResponse;
+
 public class LoginResult {
 
 	private final AuthResponse response;

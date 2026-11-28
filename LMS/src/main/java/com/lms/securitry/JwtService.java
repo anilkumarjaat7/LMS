@@ -2,6 +2,8 @@ package com.lms.securitry;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 
 import javax.crypto.SecretKey;
 
@@ -36,32 +38,45 @@ public class JwtService {
 	
 	
 	public String accessToken(User user) {
-		return create(user, accessExpiration);
+		return createToken(user, accessExpiration, "access");
 	}
 
 	
 	public String refreshToken(User user) {
-		return create(user, refreshExpiration);
+		return createToken(user, refreshExpiration, "refresh");
 	}
 
 
 
-	  private String create(User user, long expiration) {
+	  private String createToken(User user, long expiration, String tokenType) {
 	        Date now = new Date();
 	        return Jwts.builder().setSubject(user.getEmail().toString())
+	                .claim("token_type", tokenType)
 	                .setIssuedAt(now).setExpiration(new Date(now.getTime() + expiration))
 	                .signWith(key, SignatureAlgorithm.HS256).compact();
 	    }
 	  
 	  
 	  public String getEmail(String token) {
-//	        return Long.valueOf(Jwts.parserBuilder().setSigningKey(key).build()
-//	                .parseClaimsJws(token).getBody().getSubject());
-//	   
 		 return Jwts.parserBuilder().setSigningKey(key).build()
 				 .parseClaimsJws(token).getBody().getSubject(); 
-	  
-	  
+	  }
+
+	  public String getAccessEmail(String token) {
+		  return getEmailForType(token, "access");
+	  }
+
+	  public String getRefreshEmail(String token) {
+		  return getEmailForType(token, "refresh");
+	  }
+
+	  private String getEmailForType(String token, String expectedType) {
+		  Claims claims = Jwts.parserBuilder().setSigningKey(key).build()
+				  .parseClaimsJws(token).getBody();
+		  if (!expectedType.equals(claims.get("token_type", String.class))) {
+			  throw new JwtException("Invalid token type");
+		  }
+		  return claims.getSubject();
 	  }
 
 }

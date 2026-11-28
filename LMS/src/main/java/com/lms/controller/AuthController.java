@@ -18,10 +18,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.lms.dto.LoginResult;
-import com.lms.dto.LoginRequest;
-import com.lms.dto.RegisterRequest;
 import com.lms.dto.TokenRefreshResult;
-import com.lms.dto.VerifyEmailRequest;
+import com.lms.dto.request.LoginRequest;
+import com.lms.dto.request.RegisterRequest;
+import com.lms.dto.request.VerifyEmailRequest;
 import com.lms.service.AuthService;
 
 import jakarta.validation.Valid;

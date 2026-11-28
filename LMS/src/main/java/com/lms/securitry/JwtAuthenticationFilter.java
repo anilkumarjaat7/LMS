@@ -4,8 +4,12 @@ import java.io.IOException;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
+
+import com.lms.entity.User;
+import com.lms.repository.UserRepository;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import io.jsonwebtoken.JwtException;
@@ -18,9 +22,11 @@ import jakarta.servlet.http.HttpServletResponse;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 	private final JwtService jwtService;
+	private final UserRepository userRepository;
 
-	public JwtAuthenticationFilter(JwtService jwtService) {
+	public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
 		this.jwtService = jwtService;
+		this.userRepository = userRepository;
 	}
 
 	@Override
@@ -31,9 +37,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 		if (authorization != null && authorization.startsWith("Bearer ")) {
 			String token = authorization.substring(7);
 			try {
-				String email = jwtService.getEmail(token);
+				String email = jwtService.getAccessEmail(token);
+				User user = userRepository.findByEmail(email).orElse(null);
+				if (user == null || !Boolean.TRUE.equals(user.getIsActive()) || !user.isVerfied()) {
+					SecurityContextHolder.clearContext();
+					filterChain.doFilter(request, response);
+					return;
+				}
 				UsernamePasswordAuthenticationToken authentication =
-						new UsernamePasswordAuthenticationToken(email, null, java.util.Collections.emptyList());
+						new UsernamePasswordAuthenticationToken(email, null,
+								java.util.List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())));
 				authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 				SecurityContextHolder.getContext().setAuthentication(authentication);
 			} catch (JwtException | IllegalArgumentException ignored) {

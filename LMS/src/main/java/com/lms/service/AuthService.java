@@ -17,15 +17,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.lms.dto.AuthResponse;
-import com.lms.dto.LoginRequest;
 import com.lms.dto.LoginResult;
-import com.lms.dto.RegisterRequest;
 import com.lms.dto.TokenRefreshResult;
-import com.lms.dto.UserResponse;
+import com.lms.dto.request.LoginRequest;
+import com.lms.dto.request.RegisterRequest;
+import com.lms.dto.response.AuthResponse;
+import com.lms.dto.response.UserResponse;
 import com.lms.entity.AuthSession;
 import com.lms.entity.EmailOtp;
 import com.lms.entity.User;
+import com.lms.enums.Role;
 import com.lms.repository.AuthSessionRepository;
 import com.lms.repository.EmailOtpRepository;
 import com.lms.repository.UserRepository;
@@ -36,25 +37,40 @@ import io.jsonwebtoken.JwtException;
 @Service
 public class AuthService {
 
-	@Autowired
+
 	private UserRepository userRepo;
 	
-	@Autowired
+
 	private EmailOtpRepository otpRepo;
 	
-	@Autowired
+	
 	private AuthSessionRepository sessionRepo;
 
-	@Autowired
+
 	private PasswordEncoder passwordEncoder;
 	
-	@Autowired
+
 	private EmailService emailService;
 	
-	@Autowired
+
 	private JwtService jwtService;
 	
 	
+	
+	
+	
+	
+	public AuthService(UserRepository userRepo, EmailOtpRepository otpRepo, AuthSessionRepository sessionRepo,
+			PasswordEncoder passwordEncoder, EmailService emailService, JwtService jwtService) {
+		super();
+		this.userRepo = userRepo;
+		this.otpRepo = otpRepo;
+		this.sessionRepo = sessionRepo;
+		this.passwordEncoder = passwordEncoder;
+		this.emailService = emailService;
+		this.jwtService = jwtService;
+	}
+
 	@Transactional
 	public Map<String , Object> register(RegisterRequest request) {
 
@@ -68,6 +84,7 @@ public class AuthService {
 		user.setPhone(request.getPhone());
 		user.setPassword(passwordEncoder.encode(request.getPassword()));
 		user.setVerfied(false);
+		user.setRole(Role.USER);
 
 	    userRepo.save(user);
 	    
@@ -125,6 +142,9 @@ public class AuthService {
 		
 		if (!user.isVerfied()) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Email is not verified");
+		}
+		if (!Boolean.TRUE.equals(user.getIsActive())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account is inactive");
 		}
 		
 		String refreshToken = jwtService.refreshToken(user);
@@ -186,17 +206,8 @@ public class AuthService {
 	}
 	
 	
-	
-	
-	
-	
-	
-	
-	
-	
-	
 	private UserResponse response(User u) {
-		return new UserResponse(u.getUsername(), u.getEmail(),u.getPhone(), u.isVerfied());
+		return new UserResponse(u.getUsername(), u.getEmail(),u.getPhone(), u.isVerfied(), u.getRole());
 	}
 	
 	private String createOtp() {
@@ -211,7 +222,7 @@ public class AuthService {
 
 		String email;
 		try {
-			email = jwtService.getEmail(refreshToken);
+			email = jwtService.getRefreshEmail(refreshToken);
 		} catch (JwtException | IllegalArgumentException exception) {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid refresh token");
 		}

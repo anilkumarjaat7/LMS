@@ -1,4 +1,4 @@
-package com.lms.dto;
+package com.lms.dto.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

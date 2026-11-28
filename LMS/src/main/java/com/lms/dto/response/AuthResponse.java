@@ -1,4 +1,4 @@
-package com.lms.dto;
+package com.lms.dto.response;
 
 public class AuthResponse {
 

@@ -13,5 +13,8 @@ public interface AuthSessionRepository extends JpaRepository<AuthSession, Intege
 	Optional<AuthSession> findByRefreshTokenHashAndRevokedFalse(String refreshTokenHash);
 	
 	List<AuthSession> findByUserAndRevokedFalse(User user);
+	
+	void deleteByUser(User user);
+	
 
 }
